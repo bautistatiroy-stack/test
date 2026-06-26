@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Orders</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e0f2fe, #f8fafc);
+            min-height: 100vh;
+            padding: 15px;
+        }
+        
+        h2 {
+            text-align: center;
+            color: white;
+            padding: 18px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, .15);
+        }
+        
+        #search {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 15px;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 18px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, .95);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, .08);
+            border-left: 6px solid #2563eb;
+            transition: .3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+        
+        .phone {
+            color: #16a34a;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .card p {
+            color: #475569;
+            margin: 6px 0;
+            font-size: 14px;
+        }
+        
+        .items {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 10px;
+            color: #334155;
+            line-height: 1.5;
+        }
+        
+        .total {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 12px;
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .delivery {
+            margin-top: 10px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            background: #fff7ed;
+            color: #ea580c;
+            font-weight: bold;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            font-size: 18px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h2>📋 Customer Orders</h2>
+
+    <input type="text" id="search" placeholder="🔍 Search Name, Phone, Address or Date (6/25/2026)" onkeyup="searchCustomer()">
+
+    <div id="orders"></div>
+
+    <script>
+        const url = "https://script.google.com/macros/s/AKfycbwAxAUSh5UIlBiifRbS0hX41tqM57lJuPsvFE18u-0DB2fVIGNnCb-i7xnr2_ne3K8f4w/exec";
+
+        let orders = [];
+
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+
+                orders = data.records.reverse();
+
+                displayOrders(orders);
+
+            })
+            .catch(error => {
+
+                document.getElementById("orders").innerHTML =
+                    `<div class="empty">❌ Failed to load orders</div>`;
+
+                console.error(error);
+
+            });
+
+        function displayOrders(data) {
+
+            let html = "";
+
+            if (data.length === 0) {
+
+                html = `
+        <div class="empty">
+            🔍 No orders found
+        </div>
+        `;
+
+                document.getElementById("orders").innerHTML = html;
+                return;
+            }
+
+            data.forEach(order => {
+
+                html += `
+        <div class="card">
+
+            <div class="badge">NEW ORDER</div>
+
+            <div class="name">
+                👤 ${order.name || ""}
+            </div>
+
+            <div class="phone">
+                📞 ${order.phone || ""}
+            </div>
+
+            <p>📍 ${order.address || ""}</p>
+
+            <p>📅 ${order.date || ""}</p>
+
+            <p>⏰ ${order.time || ""}</p>
+
+            <div class="items">
+                🛒 <b>Ordered Items</b><br><br>
+                ${order.items || ""}
+            </div>
+
+            <div class="total">
+                ₱${order.total || "0"}
+            </div>
+
+            <div class="delivery">
+                🚚 ${order.deliver || ""}
+            </div>
+
+        </div>
+        `;
+            });
+
+            document.getElementById("orders").innerHTML = html;
+        }
+
+        function searchCustomer() {
+
+            let keyword = document
+                .getElementById("search")
+                .value
+                .toLowerCase()
+                .trim();
+
+            let filtered = orders.filter(order => {
+
+                const name = String(order.name || "").toLowerCase();
+                const phone = String(order.phone || "").toLowerCase();
+                const address = String(order.address || "").toLowerCase();
+                const date = String(order.date || "").toLowerCase();
+
+                return (
+                    name.includes(keyword) ||
+                    phone.includes(keyword) ||
+                    address.includes(keyword) ||
+                    date.includes(keyword)
+                );
+            });
+
+            displayOrders(filtered);
+        }
+    </script>
+
+</body>
+
+</html>
